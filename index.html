@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursed Cursor Chaos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff00ff;
+            font-size: 14px;
+            text-align: center;
+            z-index: 1000;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .cursor-trail {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            mix-blend-mode: screen;
+        }
+
+        .glitch-msg {
+            position: absolute;
+            color: #00ffff;
+            font-size: 12px;
+            text-shadow: 0 0 5px #00ffff;
+            pointer-events: none;
+            z-index: 1001;
+            white-space: nowrap;
+            animation: glitchFade 2s forwards;
+        }
+
+        @keyframes glitchFade {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(0.5); }
+        }
+
+        .chaos-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffff00;
+            font-size: 18px;
+            z-index: 1000;
+            text-shadow: 0 0 10px #ffff00;
+        }
+
+        .break-curse-btn {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: none;
+            z-index: 1000;
+            text-shadow: 0 0 5px #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .break-curse-btn:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+        }
+
+        .break-curse-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #ff8800;
+            font-size: 12px;
+            z-index: 1000;
+            text-shadow: 0 0 5px #ff8800;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ff00ff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 998;
+            box-shadow: 0 0 6px #ff00ff;
+        }
+
+        /* Custom cursor */
+        #custom-cursor {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.1s, height 0.1s, border-color 0.1s;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        #cursor-core {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #ff00ff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px #ff00ff;
+        }
+
+        .screen-shake {
+            animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(3px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+            40%, 60% { transform: translate3d(5px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="instructions">
+        Move your cursor to unleash the chaos.<br>
+        The curse grows stronger with every movement.<br>
+        <strong>CLICK THE BUTTON</strong> to break the curse!
+    </div>
+
+    <div id="stats">
+        Chaos Level: <span id="chaos-level">0</span><br>
+        Curses: <span id="curse-count">0</span>
+    </div>
+
+    <button class="break-curse-btn" id="break-curse">BREAK THE CURSE</button>
+
+    <div class="chaos-indicator" id="chaos-indicator">
+        Status: Pure and Clean ✨
+    </div>
+
+    <div id="custom-cursor"></div>
+    <div id="cursor-core"></div>
+
+    <script>
+        const curses = [
+            "Your code has 403 bugs",
+            "TODO: fix this mess",
+            "console.log() driven development",
+            "git push --force detected",
+            "This code writes itself... badly",
+            "Your CSS isfloating point errors",
+            "undefined is not a function",
+            "Error: Stack overflow (in your brain)",
+            "npm install --save sadness",
+            "Your variable names are tragic",
+            "Refactoring? Never heard of her",
+            "This code blocks the sun",
+            "Technical debt collector called",
+            "YOUR COMMITS ARE MESSY",
+            "Cached but never forgiven",
+            "The linter is judging you",
+            "Stack overflow: thoughts & prayers",
+            "Your README is blank",
+            "You merged without review",
+            "This is a production environment?",
+            "Legacy code is judging you",
+            "Your tests are flaky, like your excuses",
+            "Code review: 'interesting approach'",
+            "Your indentation is a cry for help",
+            "The compiler sighs every time",
+            "You used 'any' in TypeScript...",
+            "Magic numbers: -1, 0, 42",
+            "Git blame points to you",
+            "Your PR is 400 files changed",
+            "Breakpoint? More like break-down",
+            "The build is broken again",
+        ];
+
+        const chaosMessages = [
+            "CHAOS INCREASES",
+            "THE CODE DARKENS",
+            "GLITCH DETECTED",
+            "CURSED.exe has stopped responding",
+            "Reality integrity: compromised",
+            "Your mouse is haunted now",
+            "The stack overflows... vertically",
+            "Debug this, I dare you",
+            "Chaos theory in action",
+            "You summoned this",
+            "The curse is compiling...",
+            "Segmentation fault (in your soul)",
+            "Your cursor has gained sentience",
+            "It's behind you...",
+            "The pixels are angry",
+            "404: sanity not found",
+            "Your CSS has gone rogue",
+            "JavaScript is judging you silently",
+        ];
+
+        let chaosLevel = 0;
+        let curseCount = 0;
+        let cursorX = 0, cursorY = 0;
+        let lastTrailTime = 0;
+        let glitchInterval;
+        let shakeTimeout;
+
+        const customCursor = document.getElementById('custom-cursor');
+        const cursorCore = document.getElementById('cursor-core');
+        const chaosLevelEl = document.getElementById('chaos-level');
+        const curseCountEl = document.getElementById('curse-count');
+        const chaosIndicator = document.getElementById('chaos-indicator');
+        const breakCurseBtn = document.getElementById('break-curse');
+        const body = document.body;
+
+        // Custom cursor tracking
+        document.addEventListener('mousemove', (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+
+            // Update custom cursor position
+            customCursor.style.left = cursorX + 'px';
+            customCursor.style.top = cursorY + 'px';
+            cursorCore.style.left = cursorX + 'px';
+            cursorCore.style.top = cursorY + 'px';
+
+            // Increase chaos with movement
+            chaosLevel = Math.min(100, chaosLevel + 0.3);
+            updateChaosDisplay();
+
+            // Create trail effect
+            const now = Date.now();
+            if (now - lastTrailTime > Math.max(10, 100 - chaosLevel)) {
+                createTrailDot(cursorX, cursorY);
+                lastTrailTime = now;
+            }
+
+            // Random glitchy cursor size/color
+            if (chaosLevel > 20) {
+                const scale = 1 + (Math.sin(now / 100) * 0.3);
+                const hue = (now / 10) % 360;
+                customCursor.style.transform = `translate(-50%, -50%) scale(${scale})`;
+                customCursor.style.borderColor = `hsl(${hue}, 100%, 50%)`;
+            }
+
+            // Trigger random chaos effects
+            if (chaosLevel > 30 && Math.random() < 0.02) {
+                triggerChaosEffect();
+            }
+
+            // Spawn curses at higher chaos
+            if (chaosLevel > 50 && Math.random() < 0.03) {
+                spawnCurseMessage();
+            }
+        });
+
+        function createTrailDot(x, y) {
+            const dot = document.createElement('div');
+            dot.className = 'cursor-trail';
+            dot.style.left = x + 'px';
+            dot.style.top = y + 'px';
+
+            const size = Math.random() * 15 + 5;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+
+            const hue = (Date.now() / 5) % 360;
+            dot.style.background = `hsl(${hue}, 100%, 60%)`;
+            dot.style.boxShadow = `0 0 ${size/2}px hsl(${hue}, 100%, 60%)`;
+
+            body.appendChild(dot);
+
+            // Animate and remove
+            dot.animate([
+                { opacity: 0.8, transform: 'scale(1)' },
+                { opacity: 0, transform: 'scale(0)' }
+            ], {
+                duration: 600,
+                easing: 'ease-out'
+            }).onfinish = () => dot.remove();
+        }
+
+        function spawnCurseMessage() {
+            const msg = document.createElement('div');
+            msg.className = 'glitch-msg';
+            msg.textContent = curses[Math.floor(Math.random() * curses.length)];
+
+            const offsetX = (Math.random() - 0.5) * 100;
+            const offsetY = (Math.random() - 0.5) * 100;
+
+            msg.style.left = (cursorX + offsetX) + 'px';
+            msg.style.top = (cursorY + offsetY) + 'px';
+
+            // Random color
+            const colors = ['#ff00ff', '#00ffff', '#ffff00', '#ff8800', '#ff0000'];
+            msg.style.color = colors[Math.floor(Math.random() * colors.length)];
+            msg.style.textShadow = `0 0 10px ${msg.style.color}`;
+
+            body.appendChild(msg);
+            curseCount++;
+            curseCountEl.textContent = curseCount;
+
+            // Auto-remove after animation
+            setTimeout(() => msg.remove(), 2000);
+        }
+
+        function triggerChaosEffect() {
+            const msg = chaosMessages[Math.floor(Math.random() * chaosMessages.length)];
+
+            const el = document.createElement('div');
+            el.className = 'glitch-msg';
+            el.textContent = msg;
+            el.style.left = '50%';
+            el.style.top = Math.random() * window.innerHeight + 'px';
+            el.style.transform = 'translateX(-50%)';
+            el.style.fontSize = '20px';
+            el.style.color = '#ff0000';
+            el.style.textShadow = '0 0 15px #ff0000';
+
+            body.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+
+            // Occasionally shake screen
+            if (chaosLevel > 60 && Math.random() < 0.3) {
+                body.classList.add('screen-shake');
+                setTimeout(() => body.classList.remove('screen-shake'), 300);
+            }
+        }
+
+        function updateChaosDisplay() {
+            chaosLevelEl.textContent = Math.floor(chaosLevel);
+
+            let status = "Pure and Clean ✨";
+            if (chaosLevel > 20) status = "Slightly Tainted 🤔";
+            if (chaosLevel > 40) status = "Code Smell Detected ⚠️";
+            if (chaosLevel > 60) status = "Technical Debt Rising 📈";
+            if (chaosLevel > 80) status = "CURSED.exe FULLY ACTIVE 💀";
+            if (chaosLevel >= 100) status = "REALITY CORRUPTED 🌀";
+
+            chaosIndicator.textContent = `Status: ${status}`;
+            chaosIndicator.style.color = chaosLevel > 80 ? '#ff0000' : chaosLevel > 60 ? '#ff8800' : '#ffff00';
+        }
+
+        // Break the curse button
+        breakCurseBtn.addEventListener('click', () => {
+            chaosLevel = Math.max(0, chaosLevel - 30);
+            updateChaosDisplay();
+
+            // Visual feedback
+            const btn = breakCurseBtn;
+            btn.textContent = "CURSE LIFTED! (+30 sec)";
+            btn.style.borderColor = "#00ff00";
+            btn.style.color = "#00ff00";
+
+            // Massive particle explosion
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const x = cursorX + (Math.random() - 0.5) * 200;
+                    const y = cursorY + (Math.random() - 0.5) * 200;
+                    createParticleExplosion(x, y);
+                }, i * 10);
+            }
+
+            setTimeout(() => {
+                btn.textContent = "BREAK THE CURSE";
+            }, 2000);
+
+            // Spawn blessing message
+            const blessing = document.createElement('div');
+            blessing.className = 'glitch-msg';
+            blessing.textContent = "Curse lifted! Keep coding... responsibly";
+            blessing.style.left = '50%';
+            blessing.style.top = '40%';
+            blessing.style.transform = 'translateX(-50%)';
+            blessing.style.color = '#00ff00';
+            blessing.style.textShadow = '0 0 15px #00ff00';
+            blessing.style.fontSize = '24px';
+            body.appendChild(blessing);
+            setTimeout(() => blessing.remove(), 3000);
+        });
+
+        function createParticleExplosion(x, y) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 100 + 50;
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+
+            body.appendChild(particle);
+
+            const animation = particle.animate([
+                { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                { transform: `translate(${vx}px, ${vy}px) scale(0)`, opacity: 0 }
+            ], {
+                duration: 800,
+                easing: 'ease-out'
+            });
+
+            animation.onfinish = () => particle.remove();
+        }
+
+        // Spawn random particles continuously when chaos is high
+        setInterval(() => {
+            if (chaosLevel > 50 && Math.random() < 0.3) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                createParticleExplosion(x, y);
+            }
+        }, 200);
+
+        // Gradual decay over time
+        setInterval(() => {
+            chaosLevel = Math.max(0, chaosLevel - 0.1);
+            updateChaosDisplay();
+        }, 1000);
+
+        // Easter egg: Konami code unlocks secret mode
+        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIndex = 0;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === konamiCode[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiCode.length) {
+                    activateSecretMode();
+                    konamiIndex = 0;
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+
+        function activateSecretMode() {
+            alert("🎮 SECRET MODE ACTIVATED! The cursor is now ONE WITH THE FORCE.");
+
+            // Turn entire screen rainbow
+            const style = document.createElement('style');
+            style.textContent = `
+                body {
+                    animation: rainbow 2s linear infinite !important;
+                }
+                @keyframes rainbow {
+                    0% { filter: hue-rotate(0deg); }
+                    100% { filter: hue-rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+
+            chaosLevel = 100;
+            updateChaosDisplay();
+
+            // Spawn massive particle explosion from center
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            for (let i = 0; i < 200; i++) {
+                setTimeout(() => createParticleExplosion(
+                    centerX + (Math.random() - 0.5) * 300,
+                    centerY + (Math.random() - 0.5) * 300
+                ), i * 5);
+            }
+        }
+
+        // Prevent context menu
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
